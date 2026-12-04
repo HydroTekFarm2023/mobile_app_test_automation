@@ -22,5 +22,13 @@ jobs:
       - name: Install dependencies
         run: npm install webdriverio
 
+      - name: Install Appium
+        run: npm install -g appium
+
+      - name: Start Appium Server
+        run: |
+          appium &
+          sleep 10
+
       - name: Run login test
         run: node login.js
