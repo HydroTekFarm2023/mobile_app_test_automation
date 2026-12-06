@@ -1,4 +1,4 @@
-name: HydroTek Login Automation
+name: HydroTek Login Test
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -19,16 +19,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Dependencies
-        run: |
-          npm install webdriverio
-          npm install appium
-          npm install appium-uiautomator2-driver
+      - name: Install WebdriverIO
+        run: npm install webdriverio
 
-      - name: Setup Appium
-        run: |
-          npx appium driver install uiautomator2
-          npx appium &
-
-      - name: Run Login Automation
+      - name: Run Login Test
         run: node login.js
