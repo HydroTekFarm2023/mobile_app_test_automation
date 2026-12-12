@@ -21,12 +21,12 @@ const { remote } = require('webdriverio');
   // Step 2: Fill email field
   const e1 = await d.$('android=new UiSelector().className("android.widget.EditText").instance(0)');
   await e1.click(); await d.pause(400);
-  await e1.setValue('vyshnavikamalay019@gmail.com');
+  await e1.setValue('ENTER THE USER EMAIL');
 
   // Step 3: Fill password field
   const e2 = await d.$('android=new UiSelector().className("android.widget.EditText").instance(1)');
   await e2.click(); await d.pause(400);
-  await e2.setValue('_vyshnavi.019');
+  await e2.setValue('ENTER THE PASSWORD');
 
   // Step 4: Hide keyboard to reveal login button
   await d.pause(500);
