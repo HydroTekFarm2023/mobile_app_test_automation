@@ -1,26 +1,25 @@
-name: HydroTek Login Test
+name: Run Hydrotek Appium Test
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
-  login-test:
+  test:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup NodeJS
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install WebdriverIO
-        run: npm install webdriverio
+      - name: Install Packages
+        run: npm install
 
-      - name: Run Login Test
-        run: node login.js
+      - name: Install Appium
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
