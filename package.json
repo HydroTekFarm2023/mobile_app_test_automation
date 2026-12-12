@@ -1,0 +1,10 @@
+{
+  "name": "hydrotek-test",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node login-test.js"
+  },
+  "dependencies": {
+    "webdriverio": "^8.39.0"
+  }
+}
