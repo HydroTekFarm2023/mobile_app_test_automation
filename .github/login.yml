@@ -5,55 +5,107 @@ on:
 
 jobs:
   appium-test:
+    name: Run Hydrotek Appium Test
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
+
+      # Step 1: Download repository code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Step 2: Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install Node Dependencies
+      # Step 3: Install project dependencies
+      - name: Install Dependencies
         run: npm install
 
+      # Step 4: Install Appium
       - name: Install Appium
         run: |
           npm install -g appium
           appium driver install uiautomator2
+          appium driver list --installed
 
+      # Step 5: Enable KVM
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Step 6: Verify KVM
+      - name: Check KVM
+        run: |
+          ls -l /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+          echo "KVM is accessible"
+
+      # Step 7: Verify APK
+      - name: Check APK File
+        run: |
+          ls -lh
+          test -f app.apk
+          echo "Hydrotek APK found"
+
+      # Step 8: Start Android Emulator and run test
       - name: Run Hydrotek Test on Android Emulator
         uses: reactivecircus/android-emulator-runner@v2
+
         env:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: |
-            adb devices
-            adb install app.apk
 
+          emulator-port: 5554
+          emulator-boot-timeout: 300
+
+          disable-animations: true
+
+          emulator-options: >-
+            -no-window
+            -gpu swiftshader_indirect
+            -no-snapshot
+            -noaudio
+            -no-boot-anim
+
+          script: |
+            echo "Checking Android device"
+            adb devices
+
+            echo "Checking emulator connection"
+            adb -s emulator-5554 get-state
+
+            echo "Installing Hydrotek APK"
+            adb -s emulator-5554 install -r app.apk
+
+            echo "Starting Appium Server"
             appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
 
+            echo "Checking Appium Server"
             curl --retry 30 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:4723/status
 
+            echo "Running Hydrotek Login Test"
             node login.js
 
+            echo "Hydrotek test script finished"
+
+      # Step 9: Upload Appium logs
       - name: Upload Appium Logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: appium-logs
+          name: hydrotek-appium-logs
           path: appium.log
           if-no-files-found: ignore
