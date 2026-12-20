@@ -22,16 +22,24 @@ const { remote } = require('webdriverio');
   const e1 = await d.$('android=new UiSelector().className("android.widget.EditText").instance(0)');
   await e1.click(); await d.pause(400);
   await e1.setValue(process.env.TEST_EMAIL);
+
   // Step 3: Fill password field
   const e2 = await d.$('android=new UiSelector().className("android.widget.EditText").instance(1)');
   await e2.click(); await d.pause(400);
-  await e2.setValue('process.env.TEST_PASSWORD');
+  await e2.setValue(process.env.TEST_PASSWORD);
 
-  // Step 4: Hide keyboard to reveal login button
-  await d.pause(500);
-  try { await d.hideKeyboard(); } catch {}
+ // Step 4: Hide keyboard safely
+  await d.pause(1000);
+
+  try {
+    await d.hideKeyboard();
+    console.log('Keyboard hide command completed');
+  } catch (error) {
+    console.log('Trying Android Back button instead');
+    await d.pressKeyCode(4);
+  }
+
   await d.pause(1500);
-
   // Step 5: Tap on Login button 
   const s = await d.getWindowSize();
   const x = s.width * 0.5;
