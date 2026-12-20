@@ -1,3 +1,66 @@
+name: Hydrotek Login Automation
+
+on:
+  workflow_dispatch:
+
+jobs:
+  appium-test:
+    name: Run Hydrotek Appium Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Step 3: Setup Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Step 4: Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # Step 5: Install Appium
+      - name: Install Appium
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+          appium driver list --installed
+
+      # Step 6: Enable KVM
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Step 7: Verify KVM
+      - name: Check KVM
+        run: |
+          ls -l /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+          echo "KVM is accessible"
+
+      # Step 8: Verify APK
+      - name: Check APK File
+        run: |
+          test -f app.apk
+          echo "Hydrotek APK found"
+
+      # Step 9: Start emulator and run test
       - name: Run Hydrotek Test on Android Emulator
         uses: reactivecircus/android-emulator-runner@v2
 
@@ -6,11 +69,15 @@
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
 
         with:
-          api-level: 30
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
 
+          # Important fix
+          disable-linux-hw-accel: 'false'
+
+          emulator-port: 5554
           emulator-boot-timeout: 300
           disable-animations: true
 
@@ -20,22 +87,11 @@
             -no-snapshot-save
             -noaudio
             -no-boot-anim
+            -no-metrics
 
           script: |
-            echo "Android emulator started"
+            echo "Checking Android emulator"
             adb devices
 
-            echo "Checking Android version"
-            adb shell getprop ro.build.version.sdk
-
-            echo "Installing Hydrotek APK"
-            adb install -r app.apk
-
-            echo "Starting Appium"
-            appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
-
-            echo "Checking Appium"
-            curl --retry 30 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:4723/status
-
-            echo "Running login test"
-            node login.js
+            echo "Checking Android API level"
+            adb -s emulator-5554 shell getprop ro.
