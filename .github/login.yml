@@ -94,4 +94,27 @@ jobs:
             adb devices
 
             echo "Checking Android API level"
-            adb -s emulator-5554 shell getprop ro.
+            adb -s emulator-5554 shell getprop ro.build.version.sdk
+
+            echo "Installing Hydrotek APK"
+            adb -s emulator-5554 install -r app.apk
+
+            echo "Starting Appium server"
+            appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+
+            echo "Checking Appium server"
+            curl --retry 30 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:4723/status
+
+            echo "Running Hydrotek Login Test"
+            node login.js
+
+            echo "Hydrotek test script finished"
+
+      # Step 10: Upload logs
+      - name: Upload Appium Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydrotek-appium-logs
+          path: appium.log
+          if-no-files-found: ignore
